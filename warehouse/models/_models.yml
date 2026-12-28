@@ -49,6 +49,16 @@ models:
       - name: amount
         data_tests:
           - not_null
+  - name: int_order_payments
+    description: Payments rolled up to one row per order. Only status success counts as revenue.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: successful_revenue
+        data_tests:
+          - not_null
   - name: fct_orders
     description: Orders with successful payment revenue. Refunds and pending payments contribute 0.
     columns:

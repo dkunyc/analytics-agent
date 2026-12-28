@@ -25,3 +25,5 @@ jobs:
         run: python scripts/eval_check.py
       - name: Ask offline
         run: python scripts/ask_check.py
+      - name: Analytics subagent
+        run: python scripts/analytics_check.py

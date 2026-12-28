@@ -1,0 +1,23 @@
+{
+  "dataset": "synthetic",
+  "note": "Questions for the analytics subagent. rows is checked for an answer, reason_code for a no_answer. Every case also names the context file it must use.",
+  "cases": [
+    {"id": "total_revenue", "question": "What is total revenue?", "status": "answer", "context": "orders_revenue", "rows": [[78.5]]},
+    {"id": "revenue_january", "question": "What was revenue in January 2026?", "status": "answer", "context": "orders_revenue", "rows": [[51.5]]},
+    {"id": "revenue_by_month", "question": "Show revenue by month", "status": "answer", "context": "orders_revenue", "rows": [["2026-01", 51.5], ["2026-02", 27]]},
+    {"id": "returned_orders", "question": "How many orders were returned?", "status": "answer", "context": "orders_revenue", "rows": [[1]]},
+    {"id": "top_customer", "question": "Which customer has the highest revenue?", "status": "answer", "context": "customers", "rows": [["Avery Nguyen", 40.5]]},
+    {"id": "customers_without_orders", "question": "How many customers have no orders?", "status": "answer", "context": "customers", "rows": [[1]]},
+    {"id": "open_pipeline", "question": "What is the open pipeline amount?", "status": "answer", "context": "sales_pipeline", "rows": [[80000]]},
+    {"id": "pipeline_by_system", "question": "What is open pipeline by source system?", "status": "answer", "context": "sales_pipeline", "rows": [["salesforce", 62000], ["hubspot", 18000]]},
+    {"id": "closed_won_hubspot", "question": "What is the closed won amount in HubSpot?", "status": "answer", "context": "sales_pipeline", "rows": [[9000]]},
+    {"id": "open_hubspot_deals", "question": "How many HubSpot deals are open?", "status": "answer", "context": "sales_pipeline", "rows": [[1]]},
+    {"id": "revenue_by_region", "question": "What is revenue by region?", "status": "no_answer", "context": "orders_revenue", "reason_code": "missing_data"},
+    {"id": "customer_churn", "question": "How many customers churned?", "status": "no_answer", "context": "customers", "reason_code": "undefined_metric"},
+    {"id": "signups", "question": "How many signups did we get?", "status": "no_answer", "context": "sales_pipeline", "reason_code": "undefined_metric"},
+    {"id": "pipeline_history", "question": "What was the open pipeline in January 2026?", "status": "no_answer", "context": "sales_pipeline", "reason_code": "wrong_grain"},
+    {"id": "no_context", "question": "How many employees do we have?", "status": "no_answer", "context": null, "reason_code": "no_context"},
+    {"id": "sales_ambiguous", "question": "What were our total sales?", "status": "needs_clarification", "context": "orders_revenue"},
+    {"id": "revenue_outside_data", "question": "What was revenue in March 2025?", "status": "needs_clarification", "context": "orders_revenue"}
+  ]
+}

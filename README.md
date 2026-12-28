@@ -83,6 +83,13 @@ GitHub Actions uses `setup-python` with Python 3.12. On Debian or Ubuntu, `pytho
 
 `warehouse/target/warehouse.duckdb` is generated and gitignored. Do not commit it. The warehouse checks need no environment variables. `.env.example` lists names only.
 
+The analytics subagent answers business questions from the context files in `warehouse/context/`, and returns a structured `no_answer` when the data cannot answer. It runs without a key. See [docs/analytics-subagent.md](docs/analytics-subagent.md).
+
+```bash
+python -m agent.subagents.analytics "Which customer has the highest revenue?"
+python scripts/analytics_check.py
+```
+
 Source coverage and the links behind it are in [ingestion/README.md](ingestion/README.md).
 
 ### OpenRouter
