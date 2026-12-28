@@ -1,13 +1,13 @@
 # Intake flow
 
-First version, design only. Nothing here is connected to Jira, and no program calls the prompt yet.
+First version, design only. Nothing here is connected to Plane, and no program calls the prompt yet.
 
-Intake starts when the analytics agent cannot answer a question from the available datasets. It ends with a ticket and PRD that the stakeholder confirmed, or with the question handed back.
+Tickets are work items in [Plane](https://github.com/makeplane/plane), the open source tracker, with the PRD inside the ticket. Intake starts when the analytics agent cannot answer a question from the available datasets. It ends with a ticket and PRD that the stakeholder confirmed, or with the question handed back.
 
 | File | What it is |
 | --- | --- |
 | [`agent/prompts/intake.md`](../agent/prompts/intake.md) | The agent's prompt, with both templates included |
-| [`agent/intake/jira_ticket.md`](../agent/intake/jira_ticket.md) | Ticket template and Jira field mapping |
+| [`agent/intake/plane_work_item.md`](../agent/intake/plane_work_item.md) | Ticket template and Plane field mapping |
 | [`agent/intake/prd.md`](../agent/intake/prd.md) | PRD template |
 | [`agent/intake/examples/`](../agent/intake/examples) | Two invented examples, from first question to finished documents |
 | [`scripts/intake_check.py`](../scripts/intake_check.py) | Checks that the prompt and examples follow the templates |
@@ -61,43 +61,38 @@ If the stakeholder stops replying, nothing is created.
 
 ## Duplicate check
 
-This runs after the questions, because the definition is what separates two similar requests. It runs before the draft is shown. Search once per name for the metric:
+This runs after the questions, because the definition is what separates two similar requests. It runs before the draft is shown. One search is not enough, because Plane's search leaves out tickets still waiting in Intake. The program does both:
 
-```
-project = "DATA" AND (statusCategory != Done OR resolved >= -90d) AND text ~ "\"sales cycle\"" ORDER BY created DESC
-```
+1. `GET /api/v1/workspaces/{slug}/work-items/search/?search=sales+cycle&project_id=...`, once per name for the metric. In the open source code this looks for the exact text in titles only, so searches have to be short.
+2. `GET /api/v1/workspaces/{slug}/projects/{project_id}/intake-issues/`, then compare the titles of the waiting tickets.
 
-It covers tickets people filed by hand, because it does not filter on the intake label. Finished tickets from the last 90 days are included in case the answer was just shipped. The 90 days is a guess.
+To add a comment instead of a new ticket, use `POST .../work-items/{id}/comments/`. Plane allows 60 API requests a minute per key.
 
 | Result | What happens |
 | --- | --- |
 | Same metric, breakdown and period | Offer to add a comment to that ticket instead |
 | Related but different | Ask, then create a separate ticket linked to it |
 | Nothing found | Continue |
-| Search failed | Continue, and say in the ticket that the check was not run |
-
-Use `/rest/api/3/search/jql`. Atlassian's reference marks the older `/rest/api/3/search` as being removed.
+| Either check failed | Continue, and say in the ticket that the check was not run |
 
 ## Confirmation
 
 The stakeholder sees the title, summary, date, priority, open questions and related tickets, and replies **create**, a change, or **cancel**. Any change means showing it again.
 
-A prompt cannot guarantee this step, so the program that calls Jira has to enforce it:
+A prompt cannot guarantee this step, so the program that calls Plane has to enforce it:
 
 - `create_ticket` refuses unless it gets the ID of a stakeholder message that came after the latest draft.
-- It stores the Jira key against the intake, and refuses a second create for the same intake. Search may not show a new ticket immediately, so the duplicate check is not enough.
-- The agent has no other write access to Jira.
+- It stores the ticket's ID against the intake, and refuses a second create for the same intake. The duplicate check only compares titles, so it cannot be relied on for this.
+- The agent's Plane account has the Member role, so it cannot accept its own ticket from Intake. The program offers the model only the two tools in the prompt.
 
 ## Guesses to settle
 
 | Guess used here | Needs |
 | --- | --- |
-| The stakeholder's yes is enough to create the ticket, and it lands in triage | Your decision |
-| An analytics lead approves the PRD before anyone builds | Who that is |
-| Jira Cloud, project key `DATA`, issue type `Task` | Your project's values |
-| Components `Data Engineering` and `Analytics Engineering` exist | Your project's values |
-| Priority names High, Medium and Low; due date is on the create screen | Your project's values |
-| The PRD is attached to the ticket as Markdown | Your preference, for example Confluence |
+| The stakeholder's yes is enough to put the ticket in Plane's Intake | Your decision |
+| An analytics lead is the project admin in Plane, and accepting the ticket approves the build | Who that is |
+| Self-hosted Plane Community Edition, which is AGPL-3.0 | Your setup, and its address |
+| Project key `DATA`, and the label names | Your project's values |
 
 This repository is public. Real tickets, PRDs and conversations should stay out of it.
 
@@ -105,6 +100,9 @@ The GitHub form `analytics_intake.yml` is separate. It proposes eval cases for t
 
 ## Sources
 
-- [Jira Cloud REST API v3: issues](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/)
-- [Jira Cloud REST API v3: issue search](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/)
-- [Searching text fields in Jira](https://support.atlassian.com/jira-software-cloud/docs/search-for-work-items-using-the-text-field/)
+Checked 2026-12-28. The behavior of create, update, search and roles was read from Plane's `preview` branch, not tested on a running copy, so check it against the version you install.
+
+- [Create an intake work item](https://developers.plane.so/api-reference/intake-issue/add-intake-issue) and the [code behind it](https://github.com/makeplane/plane/blob/preview/apps/api/plane/api/views/intake.py)
+- [Search work items](https://developers.plane.so/api-reference/issue/search-issues) and the [code behind it](https://github.com/makeplane/plane/blob/preview/apps/api/plane/api/views/issue.py)
+- [How Intake works](https://docs.plane.so/core-concepts/intake)
+- [API introduction and limits](https://developers.plane.so/api-reference/introduction)

@@ -1,6 +1,6 @@
 """Check that the intake prompt and worked examples follow the templates.
 
-Standard library only. It does not call a model or Jira.
+Standard library only. It does not call a model or Plane.
 """
 
 from __future__ import annotations
@@ -50,25 +50,32 @@ def check_example(text: str, templates: dict[str, str]) -> list[str]:
 
     json_blocks = re.findall(r"```json\n(.*?)```", text, re.DOTALL)
     if len(json_blocks) != 2:
-        return problems + ["expected a handoff and a ticket fields JSON block"]
+        return problems + ["expected a handoff and a work item fields JSON block"]
     handoff, fields = (json.loads(item) for item in json_blocks)
     code = handoff["reason_code"]
     if code not in OWNERS:
         return problems + [f"unknown reason_code {code}"]
     if handoff["question"] not in section(ticket, "Question asked"):
         problems.append("ticket does not quote the original question")
-    if fields["labels"] != ["analytics-intake", "reason-" + code.replace("_", "-")]:
+    expected = [
+        "analytics-intake",
+        "reason-" + code.replace("_", "-"),
+        "owner-" + OWNERS[code].lower().replace(" ", "-"),
+    ]
+    if fields["labels"] != expected:
         problems.append("labels do not match the reason code")
-    if fields["components"] != [{"name": OWNERS[code]}]:
-        problems.append("component does not match the reason code")
+    if fields["priority"] not in {"high", "medium", "low"}:
+        problems.append("priority is not high, medium or low")
     if f"Suggested owner: {OWNERS[code]}." not in prd:
         problems.append("PRD owner does not match the reason code")
-    title = fields["summary"]
-    if len(title) > 100 or not ticket.startswith(f"Summary: {title}\n") or not prd.startswith(f"PRD: {title}\n"):
+    title = fields["name"]
+    if len(title) > 100 or not ticket.startswith(f"Title: {title}\n") or not prd.startswith(f"PRD: {title}\n"):
         problems.append("titles differ or are too long")
-    needed_by = fields.get("duedate", "No date given")
+    needed_by = fields.get("target_date", "No date given")
     if any(f"Needed by: {needed_by}" not in body for body in (ticket, prd)):
         problems.append("needed-by date differs between fields, ticket and PRD")
+    if ("target_date" not in fields) != (fields["priority"] == "low"):
+        problems.append("priority does not match the needed-by date")
     for heading in ("Acceptance checks", "Open questions"):
         if section(ticket, heading) != section(prd, heading):
             problems.append(f"{heading} differ between ticket and PRD")
@@ -92,7 +99,7 @@ def check_example(text: str, templates: dict[str, str]) -> list[str]:
 
 def main() -> None:
     templates = {
-        "ticket": block((INTAKE / "jira_ticket.md").read_text(), "ticket"),
+        "ticket": block((INTAKE / "plane_work_item.md").read_text(), "ticket"),
         "prd": block((INTAKE / "prd.md").read_text(), "prd"),
     }
     prompt = PROMPT.read_text()

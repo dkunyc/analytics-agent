@@ -53,26 +53,25 @@ You didn't say average or median, so I suggested both. Reply **create** to file 
 
 **Sales operations manager:** create
 
-**Agent:** Created DATA-57 (invented key). The data team will review it and may change its priority.
+**Agent:** Created DATA-57 (invented key). It is waiting for the data team to review it in Plane, and they may change its priority.
 
-## Ticket fields
+## Work item fields
+
+Labels are shown by name. The description is the ticket below without its title line, followed by the PRD.
 
 ```json
 {
-  "project": {"key": "DATA"},
-  "issuetype": {"name": "Task"},
-  "summary": "Add deal dates so time to close can be reported",
-  "labels": ["analytics-intake", "reason-missing-data"],
-  "priority": {"name": "High"},
-  "components": [{"name": "Data Engineering"}],
-  "duedate": "2027-01-22"
+  "name": "Add deal dates so time to close can be reported",
+  "priority": "high",
+  "target_date": "2027-01-22",
+  "labels": ["analytics-intake", "reason-missing-data", "owner-data-engineering"]
 }
 ```
 
 ## Ticket
 
 <!-- ticket:start -->
-Summary: Add deal dates so time to close can be reported
+Title: Add deal dates so time to close can be reported
 
 ### Question asked
 "How long did our won deals take to close last quarter?"

@@ -38,4 +38,4 @@ Status: Draft. Requested by: <name or role>. Suggested owner: <team>. Needed by:
 Requester confirmed the request: <date>. Analytics lead approved the build: <pending, or name and date>.
 <!-- prd:end -->
 
-**Guess:** an analytics lead approves the PRD before anyone builds. The requester's confirmation only says that the request is described correctly.
+**Guess:** an analytics lead approves the build by accepting the ticket in Plane's Intake. The requester's confirmation only says that the request is described correctly.

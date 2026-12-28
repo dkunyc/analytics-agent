@@ -55,25 +55,24 @@ Nobody can build this until finance settles the first question. Reply **create**
 
 **Growth marketer:** create
 
-**Agent:** Created DATA-58 (invented key), linked to DATA-41. The data team will review it and may change its priority.
+**Agent:** Created DATA-58 (invented key), linked to DATA-41. It is waiting for the data team to review it in Plane, and they may change its priority.
 
-## Ticket fields
+## Work item fields
+
+Labels are shown by name. The description is the ticket below without its title line, followed by the PRD.
 
 ```json
 {
-  "project": {"key": "DATA"},
-  "issuetype": {"name": "Task"},
-  "summary": "Define and report signup to customer conversion",
-  "labels": ["analytics-intake", "reason-undefined-metric"],
-  "priority": {"name": "Low"},
-  "components": [{"name": "Analytics Engineering"}]
+  "name": "Define and report signup to customer conversion",
+  "priority": "low",
+  "labels": ["analytics-intake", "reason-undefined-metric", "owner-analytics-engineering"]
 }
 ```
 
 ## Ticket
 
 <!-- ticket:start -->
-Summary: Define and report signup to customer conversion
+Title: Define and report signup to customer conversion
 
 ### Question asked
 "What share of our signups turn into customers?"
