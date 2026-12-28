@@ -79,6 +79,8 @@ To add a comment instead of a new ticket, use `POST .../work-items/{id}/comments
 
 The stakeholder sees the title, summary, date, priority, open questions and related tickets, and replies **create**, a change, or **cancel**. Any change means showing it again.
 
+Decided 2026-12-28: the stakeholder's yes is enough to put the ticket in Plane's Intake. No one else approves before that. A project admin then accepts or declines it in Plane before anyone builds.
+
 A prompt cannot guarantee this step, so the program that calls Plane has to enforce it:
 
 - `create_ticket` refuses unless it gets the ID of a stakeholder message that came after the latest draft.
@@ -90,7 +92,6 @@ A prompt cannot guarantee this step, so the program that calls Plane has to enfo
 
 | Guess used here | Needs |
 | --- | --- |
-| The stakeholder's yes is enough to put the ticket in Plane's Intake | Your decision |
 | An analytics lead is the project admin in Plane, and accepting the ticket approves the build | Who that is |
 | Self-hosted Plane Community Edition, which is AGPL-3.0 | Your setup, and its address |
 | Project key `DATA`, and the label names | Your project's values |
