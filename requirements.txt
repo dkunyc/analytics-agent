@@ -6,3 +6,5 @@ dbt-duckdb==1.11.1
 duckdb==1.5.5
 dlt[duckdb]==1.32.0
 PyYAML==6.0.3
+# Typed model calls in the analytics subagent. The openai extra is the client for OpenRouter.
+pydantic-ai-slim[openai]==2.84.0
