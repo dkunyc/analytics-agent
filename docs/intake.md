@@ -83,7 +83,8 @@ A prompt cannot guarantee this step, so the program that calls Plane has to enfo
 
 - `create_ticket` refuses unless it gets the ID of a stakeholder message that came after the latest draft.
 - It stores the ticket's ID against the intake, and refuses a second create for the same intake. The duplicate check only compares titles, so it cannot be relied on for this.
-- The agent's Plane account has the Member role, so it cannot accept its own ticket from Intake. The program offers the model only the two tools in the prompt.
+- It offers the model only the two tools in the prompt, and makes only the Plane calls listed in the field mapping. It never calls `PATCH .../work-items/{id}/`.
+- The agent's Plane account has the Member role, which cannot accept a ticket through the Intake call. That is a second safeguard, not enough alone: in Plane v1.5.3 the ordinary work item update also reaches tickets waiting in Intake and does not check for an admin. The `preview` branch no longer lets it reach them.
 
 ## Guesses to settle
 

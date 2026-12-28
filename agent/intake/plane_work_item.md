@@ -58,13 +58,15 @@ It takes two calls, because Plane's create call keeps only the name, description
 1. `POST /api/v1/workspaces/{slug}/projects/{project_id}/intake-issues/` with `{"issue": {"name", "description_html", "priority"}}`
 2. `PATCH .../intake-issues/{issue_id}/` with `{"issue": {"labels", "target_date", "external_id", "external_source"}}`, where `issue_id` is the `issue` value in the first response
 
+For a duplicate, the only other write is `POST .../work-items/{id}/comments/`.
+
 If the second call fails, the ticket exists. Repeat only the second call.
 
 The ordinary `POST .../work-items/` call takes every field at once and rejects a repeated `external_id`, but it skips Intake, so nobody would review the ticket first. That is why this design does not use it, and why the program has to prevent a second create itself.
 
 **Guesses:** the project key `DATA`, and the label names. Labels must exist in the project before first use.
 
-**Set up in Plane.** Turn on Intake in the project's settings, because it is off by default. Give the agent its own account with the Member role. A Member can create the ticket and set its fields, but cannot accept it from Intake through this API. A Guest cannot set labels or dates.
+**Set up in Plane.** Turn on Intake in the project's settings, because it is off by default. Give the agent its own account with the Member role. A Member can create the ticket and set its fields, but cannot accept it through the Intake call. The role alone is not enough protection; see Confirmation in `docs/intake.md`. A Guest cannot set labels or dates.
 
 **Suggested priority.** High: needed within 10 weekdays and the decision cannot go ahead without it. Medium: any other request with a date. Low: no date. A person can change it in triage.
 
